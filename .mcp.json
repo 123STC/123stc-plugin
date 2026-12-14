@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "123stc": {
+      "type": "http",
+      "url": "https://mcp.123stc.com.au/mcp"
+    }
+  }
+}

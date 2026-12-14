@@ -1,0 +1,10 @@
+{
+  "name": "123stc",
+  "displayName": "123STC",
+  "version": "0.1.0",
+  "description": "Create solar and battery jobs from a quote, review what changed across your 123STC jobs, find out why a job is stuck, and explain STC and PRC claims, using the 123STC connector.",
+  "author": { "name": "123STC", "url": "https://123stc.com.au" },
+  "homepage": "https://123stc.com.au",
+  "privacyPolicyUrl": "https://123stc.com.au/privacy",
+  "license": "MIT"
+}
