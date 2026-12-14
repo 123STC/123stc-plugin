@@ -53,7 +53,7 @@ Go through these in order and use every one that fits. Quote the task names and 
 | `RETAILER` or `DESIGNER` package open | The retailer's or designer's own tasks are not finished. Declarations cannot be sent until they are. | **Retailer or designer:** finish the listed tasks in 123STC. |
 | `INSTALLER` package fully ready but still open | Everything is done but not submitted. | **Installer:** submit from the app. If the app will not submit, **123STC**. |
 | Declaration `cannotSendBecause` mentions the installation date | The End selfie for that side is missing, so the certificates cannot be worked out. | **Installer:** complete the End selfie. If it was already supplied to support outside the app, **123STC**. |
-| Declaration `cannotSendBecause` names missing email addresses | A signer has no email. | **Retailer:** add it in 123STC. The homeowner's email can also be changed with `update_job` on a draft job. |
+| Declaration `cannotSendBecause` names missing email addresses | A signer has no email. | **Retailer:** add it on the job in 123STC. `update_job` can set the homeowner's email only while the job is still `DRAFT`; once installed, 123STC is the only place to add it. |
 | Declaration `SENT` or `PARTIALLY_SIGNED` for days | Someone has not signed. `signers` shows who. | **Retailer:** remind them, or resend the declaration from 123STC. |
 | Declaration `DECLINED` | A signer declined. | **Retailer:** check why, correct the job, and send a new declaration from 123STC. |
 | Serial numbers that don't match the product (for example battery slots holding panel serials) | Wrong items were scanned. **This is a compliance risk.** | **123STC**, before the claim is submitted. |
