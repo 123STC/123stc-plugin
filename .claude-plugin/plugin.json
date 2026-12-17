@@ -1,7 +1,7 @@
 {
   "name": "123stc",
   "displayName": "123STC",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Create solar and battery jobs from a quote, review what needs attention across your 123STC jobs, get a job ready to sign and send its declarations, find out why a job is stuck, and explain STC and PRC claims, using the 123STC connector.",
   "author": { "name": "123STC", "email": "admin@123stc.com.au", "url": "https://123stc.com.au" },
   "homepage": "https://123stc.com.au",
