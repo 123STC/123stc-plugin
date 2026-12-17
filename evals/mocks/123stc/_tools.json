@@ -1,0 +1,810 @@
+{
+  "tools": [
+    {
+      "name": "whoami",
+      "title": "Current organisation",
+      "description": "Show which 123STC organisation this connection is working in, and every organisation the user can switch to. organisation is null until one is chosen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "Current organisation"
+      }
+    },
+    {
+      "name": "choose_organisation",
+      "title": "Choose organisation",
+      "description": "Switch the organisation this connection works in to another of the user's organisations, by its id. The choice is remembered for this AI app until changed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "organisationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The id of one of the user's available organisations."
+          }
+        },
+        "required": [
+          "organisationId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Choose organisation"
+      }
+    },
+    {
+      "name": "list_jobs",
+      "title": "List jobs",
+      "description": "List STC jobs in the current 123STC organisation, newest first. Each job has its organisation, lifecycle status, booked install dates, claim and payment state per scheme (solar, battery, BESS), the homeowner's name, email and phone, the installation address, the installer, and the panels, inverters and batteries with the panels' total kW. Pass q to search by the homeowner's name, the address, the reference or the retailer's job number; status or installerId to filter. Pass updatedSince (ISO 8601 with offset) to get only jobs whose status, claim or payment changed after that time, oldest change first. Pass retailerJobId to find a job by the retailer's own reference. When nextCursor is not null, pass it back as cursor, with the same other arguments, for the next page.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "retailerJobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "updatedSince": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "q": {
+            "description": "Search text, at least 2 characters: matches the owner's name, the installation address, the 123STC reference or the retailer's own job number, as the 123STC job search does.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "status": {
+            "description": "Only jobs in this lifecycle status.",
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "INSTALLATION_COMPLETE",
+              "COMPLIANCE_PASSED",
+              "SIGNOFF_COMPLETE",
+              "REJECTED",
+              "COMPLETED"
+            ]
+          },
+          "installerId": {
+            "description": "Only jobs assigned to this installer, by their id.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List jobs"
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Read a job",
+      "description": "Read one job in the current 123STC organisation by its id, its reference (such as STC-01042) or the retailer's own job number: organisation, lifecycle status, booked install dates, claim and payment state per scheme, the homeowner's name, email and phone, the installation address, the installer, and the equipment. If several jobs share the retailer's job number, the reply lists their references to choose from.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "Read a job"
+      }
+    },
+    {
+      "name": "create_job",
+      "title": "Create a job",
+      "description": "Create a DRAFT job in the current 123STC organisation, as the signed-in user. retailerJobId is the retailer's own job number and must not already be used in the organisation; if it is, the reply names that job instead of creating another. The installation address must resolve to a single known address; if it does not, the reply says why and may list the closest known addresses; an address sent exactly as listed resolves. Each component's cecProductId is its id in the CEC approved product listing. Returns the new job's id and reference, and warnings for anything that could not be added.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "retailerJobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "systemType": {
+            "type": "string",
+            "enum": [
+              "SOLAR",
+              "BATTERY",
+              "SOLAR_BATTERY"
+            ]
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "INDIVIDUAL",
+                  "COMPANY",
+                  "OWNERS_CORPORATION",
+                  "TRUSTEE",
+                  "GOVERNMENT_BODY"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "lastName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "abn": {
+                "type": "string",
+                "pattern": "^\\d{11}$"
+              }
+            },
+            "required": [
+              "type",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "installationAddress": {
+            "type": "object",
+            "properties": {
+              "line1": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "suburb": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "NSW",
+                  "QLD",
+                  "VIC",
+                  "TAS",
+                  "SA",
+                  "WA",
+                  "NT",
+                  "ACT"
+                ]
+              },
+              "postcode": {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              }
+            },
+            "required": [
+              "line1",
+              "suburb",
+              "state",
+              "postcode"
+            ],
+            "additionalProperties": false
+          },
+          "installationAddressType": {
+            "default": "RESIDENTIAL",
+            "type": "string",
+            "enum": [
+              "RESIDENTIAL",
+              "COMMERCIAL",
+              "SCHOOL",
+              "DATA_CENTRE"
+            ]
+          },
+          "bookedInstallDate": {
+            "type": "object",
+            "properties": {
+              "solar": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "battery": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "components": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cecProductId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "moduleCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "cecProductId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "retailerJobId",
+          "systemType",
+          "owner",
+          "installationAddress"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "title": "Create a job"
+      }
+    },
+    {
+      "name": "update_job",
+      "title": "Update a job",
+      "description": "Change a DRAFT job's booked solar or battery install date, or the homeowner's email or phone, as the signed-in user. Only the values sent change; values cannot be cleared. Returns the job as it is after the change.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bookedInstallDate": {
+            "type": "object",
+            "properties": {
+              "solar": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "battery": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 30
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Update a job"
+      }
+    },
+    {
+      "name": "diagnose_job",
+      "title": "Diagnose a job",
+      "description": "Find out why a job in the current 123STC organisation is stuck, by its id, reference (such as STC-01042) or the retailer's own job number. Returns the tasks that block each open package from being submitted (state NOT_STARTED, IN_PROGRESS, LOCKED with the reason the installer's app shows, CHECKING, FAILED or SYSTEM_ERROR, with the failure code and message), how many installer photos were added outside a task, the installer's app version, the site's GPS accuracy radius in metres, the installation dates, and each declaration's status, who has signed and why it cannot be sent yet. Read only: it changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "Diagnose a job"
+      }
+    },
+    {
+      "name": "list_attention",
+      "title": "List what needs attention",
+      "description": "What needs attention in the current 123STC organisation, as its dashboard shows it. needsAttention: claims where the STC agent has asked the organisation for more information, and rejected claims, rejected first and then oldest first, each with the job's reference, homeowner and address, what happened, the next step, and how long it has waited. waitingOnInstaller: claims where the agent has asked only the installer, longest wait first; nothing is needed from the organisation. dismissed: rejections the organisation hid from its dashboard. counts are the full totals; each list shows at most 50. Read only: it changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List what needs attention"
+      }
+    },
+    {
+      "name": "list_installers",
+      "title": "List installers",
+      "description": "The current organisation's installers: id, name and whether they are verified. Only a verified installer can be assigned to a job; an unverified one must finish onboarding in 123STC first.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List installers"
+      }
+    },
+    {
+      "name": "assign_installer",
+      "title": "Assign an installer",
+      "description": "Assign a verified installer to a job, replace its installer, or remove it with installerId null, as the signed-in user. Refused on a completed job and once a declaration is out for signature. The previous installer's link to the job stops working at once, and if the job had already been sent to them they are emailed that the booking is cancelled. The new installer is not contacted: the retailer sends the job to them from 123STC. Returns the job's reference, its installer now, and whether it changed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          },
+          "installerId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The id of a verified installer in the organisation, or null to remove the installer."
+          }
+        },
+        "required": [
+          "jobId",
+          "installerId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Assign an installer"
+      }
+    },
+    {
+      "name": "list_people",
+      "title": "List people",
+      "description": "The current organisation's people who hold a job role (installer, designer, authorised_representative or electrician): id, name, and each role they hold with whether they are verified for it. Only someone verified for a role can be assigned to it on a job; an unverified person must finish onboarding in 123STC first. Pass role to list only people who hold that role, verified first.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "role": {
+            "description": "Only people who hold this role. Omit for everyone who holds any job role.",
+            "type": "string",
+            "enum": [
+              "installer",
+              "designer",
+              "authorised_representative",
+              "electrician"
+            ]
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List people"
+      }
+    },
+    {
+      "name": "assign_participant",
+      "title": "Assign a designer, authorised representative or electrician",
+      "description": "Assign a person to a job as its designer, authorised representative or electrician, replace them, or remove them with personId null, as the signed-in user. The person must be verified for that role in the organisation. The designer and authorised representative cannot change once a declaration is out for signature. The previous person's links to the job's tasks stop working at once and the new person's are issued; nobody is emailed. If a safe work method statement (SWMS) is already out for signing and the change alters it (the electrician's licence, or the authorised representative as site contact), it is voided and must be issued again from 123STC. Returns the job's reference, the role, who holds it now, and whether it changed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "designer",
+              "authorised_representative",
+              "electrician"
+            ],
+            "description": "The role on the job to assign."
+          },
+          "personId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The id of a person in the organisation verified for the role, or null to remove whoever holds it."
+          }
+        },
+        "required": [
+          "jobId",
+          "role",
+          "personId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Assign a designer, authorised representative or electrician"
+      }
+    },
+    {
+      "name": "list_job_questions",
+      "title": "List a job's questions",
+      "description": "Read the questions on a job's retailer and post-install task lists that can be answered here, by the job's id, reference (such as STC-01042) or the retailer's own job number. Each has its id, the question, its answerType and options, the current answer and its state (unanswered, accepted, rejected, checking or error), why it was rejected, whether it is needed before the list can be submitted, and why it is locked. Photos, files, addresses, products and the job's setup (technologies, schemes, owner type and name, retailer job number) are answered in 123STC instead. Read only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List a job's questions"
+      }
+    },
+    {
+      "name": "answer_job_questions",
+      "title": "Answer a job's questions",
+      "description": "Answer questions on a job's retailer or post-install task list by each question's id, as the signed-in user, exactly as answering them in 123STC. Answers cannot be cleared. An answer already accepted with the same value is left as it is. A value that fails the question's check is saved but reported as rejected, with the reason; a question on a submitted list, or one waiting on another task, is reported as locked, with the reason. Returns each answer's outcome: saved, unchanged, rejected, locked or failed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          },
+          "answers": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "questionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "The question's id."
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    }
+                  ],
+                  "description": "The answer, to suit the question's answerType: text, a number, true or false for yes_no, one of its options for choice, a list of its options for choices, or a YYYY-MM-DD date."
+                }
+              },
+              "required": [
+                "questionId",
+                "value"
+              ]
+            },
+            "description": "One answer per question."
+          }
+        },
+        "required": [
+          "jobId",
+          "answers"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Answer a job's questions"
+      }
+    },
+    {
+      "name": "list_declarations",
+      "title": "List a job's declarations",
+      "description": "The declarations a job in the current 123STC organisation needs signed (SOLAR, BATTERY), by its id, reference (such as STC-01042) or the retailer's own job number. Each has its status (NOT_SENT, SENT, PARTIALLY_SIGNED, COMPLETED, DECLINED or VOIDED), when it was sent and completed, its recipients (role, name, email, and whether each has signed or declined), and missingSigners: roles with nobody to sign yet. Before it is sent, recipients are who it would be emailed to. Read only: it changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "List a job's declarations"
+      }
+    },
+    {
+      "name": "send_declaration",
+      "title": "Send a declaration for signing",
+      "description": "Send one of a job's declarations (SOLAR or BATTERY) in the current 123STC organisation for signing, as the 123STC job page does: DocuSign emails each recipient (the homeowner, the retailer's authorised representative, the installer and the designer). Refused, with the reason, until the installation is complete and its checks pass, while a signer is missing, or once it has been sent. Returns the declaration as sent, with its recipients.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SOLAR",
+              "BATTERY"
+            ],
+            "description": "Which declaration: SOLAR or BATTERY. A solar and battery job has one of each."
+          }
+        },
+        "required": [
+          "jobId",
+          "type"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "title": "Send a declaration for signing"
+      }
+    },
+    {
+      "name": "resend_declaration",
+      "title": "Resend a declaration",
+      "description": "Remind the signers of a declaration that is out for signing (SENT or PARTIALLY_SIGNED) on a job in the current 123STC organisation, as the 123STC job page's Resend does: DocuSign emails the signers still to sign again, and a homeowner who signs in the installer's app is texted a new signing link instead. Each call sends again. Refused, with the reason, for a declaration not yet sent, completed, declined or voided. Returns the declaration and who has signed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The job's id, its reference (such as STC-01042), or the retailer's own job number."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SOLAR",
+              "BATTERY"
+            ],
+            "description": "Which declaration: SOLAR or BATTERY. A solar and battery job has one of each."
+          }
+        },
+        "required": [
+          "jobId",
+          "type"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "title": "Resend a declaration"
+      }
+    },
+    {
+      "name": "search_cec_products",
+      "title": "Search CEC-approved products",
+      "description": "Search the current Clean Energy Council approved product listing for one component type (panels, inverters or batteries). Every result can be used on a new job. Pass q (at least 2 characters) to match manufacturer or model. When nextCursor is not null, pass it back as cursor for the next page.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SOLAR_PANEL",
+              "BATTERY",
+              "INVERTER"
+            ]
+          },
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "Search CEC-approved products"
+      }
+    }
+  ]
+}

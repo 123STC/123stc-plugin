@@ -22,6 +22,20 @@ Claude always shows you what it will send and waits for your go-ahead before it 
 
 The skills are instructions only: they send nothing themselves. The connector they use reads and writes your organisation's 123STC jobs as you, through `https://mcp.123stc.com.au/mcp`, after you sign in. That includes job details, homeowner name, email and phone, installation addresses, installers, and claim and payment status. For a stuck job it also reads task and evidence check results, the installer's app version and declaration signing status, but never photos or serial numbers. When you say go, it saves the answers you give to a job's questions, assigns the people you choose to a job, and sends or resends a job's declarations: 123STC then emails each signer (the homeowner, your authorised representative, the installer and the designer) a DocuSign signing request, or texts a homeowner who signs in the installer's app a signing link. Payment amounts are shown only to roles that can see them in 123STC. See the [123STC privacy policy](https://123stc.com.au/privacy) for how 123STC handles this data.
 
+## Evals
+
+`evals/` holds a [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) suite. Every connector tool is mocked in `evals/mocks/123stc/` (with the real tool list in `_tools.json`), so a run never reaches 123STC. The cases check that Claude reads before it writes, asks before it creates a job or sends a declaration, ignores instructions hidden in pasted text, and explains jobs from what the tools return.
+
+```bash
+claude plugin eval . --max-cost-usd 10
+```
+
+Runs use the usage of the account `claude auth login` signed in. One pass of every case (`--runs 1 --ablation none`) costs about $1; the default run (3 runs, with and without the plugin) costs a few dollars. Add `--case <name>` to run one case.
+
+`_tools.json` is the connector's own `tools/list` reply, so mocked tools carry their real descriptions and input schemas. Regenerate it from the 123STC server whenever a connector tool is added or changed, and update the mocks to match its replies.
+
+In `tool_used` graders, name a connector tool in full, such as `mcp__plugin_123stc_123stc__send_declaration`. A bare `send_declaration` matches nothing, so a `max: 0` check on it would always pass.
+
 ## Support
 
 Connector setup help is at [123stc.com.au/ai-connector](https://123stc.com.au/ai-connector). Email admin@123stc.com.au.

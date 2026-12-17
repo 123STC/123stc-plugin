@@ -1,0 +1,1 @@
+{"organisation":{"id":"org_sunny","name":"Sunny Solar"},"items":[{"id":"per_sam","name":"Sam Sparks","roles":[{"role":"installer","verified":true},{"role":"designer","verified":true}]},{"id":"per_kim","name":"Kim Lee","roles":[{"role":"authorised_representative","verified":true}]},{"id":"per_eve","name":"Eve Ward","roles":[{"role":"electrician","verified":true}]}]}
