@@ -1,10 +1,16 @@
 {
   "name": "123stc",
   "displayName": "123STC",
-  "version": "0.1.1",
-  "description": "Create solar and battery jobs from a quote, review what changed across your 123STC jobs, find out why a job is stuck, and explain STC and PRC claims, using the 123STC connector.",
-  "author": { "name": "123STC", "url": "https://123stc.com.au" },
+  "version": "0.2.0",
+  "description": "Create solar and battery jobs from a quote, review what needs attention across your 123STC jobs, get a job ready to sign and send its declarations, find out why a job is stuck, and explain STC and PRC claims, using the 123STC connector.",
+  "author": { "name": "123STC", "email": "admin@123stc.com.au", "url": "https://123stc.com.au" },
   "homepage": "https://123stc.com.au",
+  "repository": "https://github.com/123STC/123stc-plugin",
+  "documentationUrl": "https://123stc.com.au/ai-connector",
+  "supportUrl": "https://123stc.com.au/ai-connector",
   "privacyPolicyUrl": "https://123stc.com.au/privacy",
-  "license": "MIT"
+  "termsOfServiceUrl": "https://123stc.com.au/terms",
+  "icon": "./.claude-plugin/icon.png",
+  "license": "MIT",
+  "keywords": ["solar", "battery", "stc", "prc", "sres", "pdrs", "clean-energy-council", "australia", "retailer"]
 }
