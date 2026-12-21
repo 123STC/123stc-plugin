@@ -15,16 +15,16 @@ Call `whoami`. If `organisation` is null, ask the user which of the `available` 
 
 ## 2. Pull out the job details
 
-Read these from the quote. Ask the user for anything required that is missing or unclear. Never invent a value.
+Read these from the quote. Ask the user for anything required that is missing or unclear. Never invent a value. The four owner rows are fields inside `owner`.
 
 | Field | Required | Rules |
 |---|---|---|
 | `retailerJobId` | Yes | The retailer's own job or quote number. Up to 20 characters: letters, numbers and `_ . : -` only. Ask if the quote has none. |
 | `systemType` | Yes | `SOLAR`, `BATTERY` or `SOLAR_BATTERY`: the sides the job claims under. Not worked out from components, so confirm it. |
-| `owner.type` | Yes | `INDIVIDUAL`, `COMPANY`, `OWNERS_CORPORATION`, `TRUSTEE` or `GOVERNMENT_BODY`. |
-| `owner.name` | Yes | Full name, or the entity's name. Add `firstName` and `lastName` for a person. |
-| `owner.email`, `owner.phone` | No | Copy exactly. Do not guess or reformat beyond trimming spaces. |
-| `owner.abn` | No | 11 digits, no spaces. Only when the owner is a business that gave one. |
+| `owner`: `type` | Yes | `INDIVIDUAL`, `COMPANY`, `OWNERS_CORPORATION`, `TRUSTEE` or `GOVERNMENT_BODY`. |
+| `owner`: `name` | Yes | Full name, or the entity's name. Add `firstName` and `lastName` for a person. |
+| `owner`: `email`, `phone` | No | Copy exactly. Do not guess or reformat beyond trimming spaces. |
+| `owner`: `abn` | No | 11 digits, no spaces. Only when the owner is a business that gave one. |
 | `installationAddress` | Yes | `line1`, `suburb`, `state` (`NSW`, `VIC`, `QLD`, `SA`, `WA`, `TAS`, `NT`, `ACT`) and a 4-digit `postcode`. |
 | `installationAddressType` | No | `RESIDENTIAL` (default), `COMMERCIAL`, `SCHOOL` or `DATA_CENTRE`. |
 | `bookedInstallDate` | No | `solar` and `battery` as `YYYY-MM-DD`, for the sides the job has. |
