@@ -40,7 +40,7 @@ For each side:
 
 | Side `status` | Meaning and next step |
 |---|---|
-| `SUBMITTED` | Submitted and in progress: being reviewed by 123STC or lodged with the Clean Energy Regulator (CER). Nothing for the retailer to do. A side can stay here until it is paid. |
+| `SUBMITTED` | Submitted and in progress: being reviewed by 123STC or lodged with the Clean Energy Regulator (CER). Nothing for the retailer to do. A side can stay here until it is paid. `cerFiledDate` says when it was filed with the CER, and `cerApprovedDate` when the CER approved it. |
 | `RFI_OPEN` | The STC agent has asked for more information or replacement evidence. **The claim waits until it is answered.** Say this first. Call `list_attention` to see who was asked: a job under `needsAttention` waits on the retailer, who answers in 123STC; a job under `waitingOnInstaller` waits on the installer, and nothing is needed from the retailer. |
 | `ACCEPTED` | Accepted. Payment comes next. |
 | `REJECTED` | Rejected by 123STC's review or by the CER. Call `list_attention` and find the job's `claim_rejected` item: its `detail` is the reason when one was given, and `nextStep` says how to resubmit. If the job is not there, the organisation may have dismissed it: the reason is on the claim in 123STC. |
