@@ -1,1 +1,0 @@
-{"organisation":{"id":"org_sunny","name":"Sunny Solar"},"id":"job_1042","reference":"STC-01042","declaration":{"type":"{{input.type}}","status":"SENT","sentAt":"2026-12-18T00:00:00.000Z","completedAt":null,"recipients":[],"missingSigners":[]}}
