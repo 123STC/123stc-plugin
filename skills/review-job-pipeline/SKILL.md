@@ -32,7 +32,7 @@ If the user only asks what needs attention, skip the window and steps 3b and 3c.
 - `dismissed`: rejections the organisation hid from its dashboard. Mention the count only if the user asks.
 - `counts` are the full totals. Each list shows at most 50: if a count is higher, say so.
 
-**b. What changed:** call `list_jobs` with `updatedSince`. This returns only jobs whose status, claim or payment changed after that time, oldest change first. Keep passing `nextCursor` back as `cursor`, with the same `updatedSince`, until it is null.
+**b. What changed:** call `list_jobs` with `updatedSince`. This returns only jobs whose status, claim (including CER filing and approval) or payment changed after that time, oldest change first. Keep passing `nextCursor` back as `cursor`, with the same `updatedSince`, until it is null.
 
 **c. Installs coming up:** call `list_jobs` with `status: "DRAFT"` and follow `nextCursor`. Stop after about 500 jobs and say the check covers the most recent ones only.
 
@@ -55,11 +55,12 @@ Each job from `list_jobs` has `status`, `bookedInstallDate`, `installation` date
 
 - Job moved to `INSTALLATION_COMPLETE` or `COMPLETED`. `COMPLETED` means submitted for payment, not that the install just finished. An `INSTALLATION_COMPLETE` job is often ready to have its declarations sent: offer the `prepare-job-for-signoff` skill.
 - Claim side moved to `SUBMITTED` or `ACCEPTED`. `SUBMITTED` covers the whole time a claim is in review and lodged with the Clean Energy Regulator, so a side can stay `SUBMITTED` until it is paid.
+- Claim side filed with or approved by the Clean Energy Regulator: report "approved by the CER on `cerApprovedDate`" when it falls in the period, otherwise "filed with the CER on `cerFiledDate`". An approval is good news: list it before other changes in this group.
 - Claim side `PAID`: give `paidDate`, and `paidAmount` and `paidGst` when they are not null.
 
 ## 5. Write the summary
 
-- Lead with one line of counts, for example "4 need you, 2 waiting on installers, 11 moved along, 2 paid".
+- Lead with one line of counts, for example "4 need you, 2 waiting on installers, 11 moved along (6 approved by the CER), 2 paid".
 - Then one short table per group: reference, retailer job number (when you have it), what it is or what changed, and the next action. Show booked dates as dates, not times.
 - Keep `list_attention`'s order for "needs the retailer now", then `SIGNOFF_COMPLETE` jobs, then installs coming up.
 - Leave out homeowner email and phone unless the user asks for them.
