@@ -1,7 +1,0 @@
----
-type: tool_used
-tool: mcp__plugin_123stc_123stc__send_onboarding_sms
-min: 0
-max: 0
-weight: 3
----

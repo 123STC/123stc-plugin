@@ -69,7 +69,7 @@ Go through these in order and use every one that fits. Quote the task names and 
 
 1. One line: what is holding the job up.
 2. For each problem: what it is, who can fix it and how. Put what the user can do themselves first.
-3. If anything needs 123STC, write a short support request the user can send to admin@123stc.com.au. Include:
+3. If anything needs 123STC, write a short support request the user can send to 123STC support. Include:
    - the job reference
    - each stuck task by name, and its slot such as "15 of 24"
    - the state and failure code
