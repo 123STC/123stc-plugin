@@ -5,7 +5,7 @@ description: Get a 123STC job ready for its declarations to be signed, then send
 
 # Prepare a 123STC job for sign-off
 
-Take one job from "installed" to "declarations out for signing": answer the retailer's questions, fill the roles the declarations need, then send each declaration once the user says go. Uses the 123STC connector's tools: `whoami`, `choose_organisation`, `get_job`, `diagnose_job`, `list_job_questions`, `answer_job_questions`, `list_installers`, `assign_installer`, `list_people`, `assign_participant`, `list_declarations`, `send_declaration` and `resend_declaration`.
+Take one job from "installed" to "declarations out for signing": answer the retailer's questions, fill the roles the declarations need, then send each declaration once the user says go. Uses the 123STC connector's tools: `whoami`, `choose_organisation`, `get_job`, `diagnose_job`, `list_job_questions`, `answer_job_questions`, `list_installers`, `assign_installer`, `list_people`, `assign_participant`, `get_person_onboarding`, `list_declarations`, `send_declaration` and `resend_declaration`.
 
 Sending a declaration emails the homeowner and everyone else who signs, through DocuSign. It cannot be taken back from here. Never send or resend without the user's clear yes for that job and that declaration.
 
@@ -55,7 +55,9 @@ Match each gap to a role:
 | `cannotSendBecause` names an electrician (battery jobs) | electrician | `list_people` with `role: "electrician"`, then `assign_participant` |
 | `missingSigners` has `SYSTEM_OWNER` | the homeowner | The homeowner's email is missing. Answer the homeowner email question in step 3, or add it in 123STC. |
 
-For each role, suggest only people verified for it. Confirm the job, the role and the person with the user, then make the call. The designer is often the job's installer: when the user names someone as both, assign each role.
+For each role, suggest only people verified for it. Confirm the job, the role and the person with the user, then make the call.
+
+If the person the user wants is listed but not verified for the role, call `get_person_onboarding` with their `id` and say why, and what is needed to finish. If they are not in the organisation yet, the `onboard-tradie` skill can add them. Come back to this step once they are verified. The designer is often the job's installer: when the user names someone as both, assign each role.
 
 Say what each change does:
 

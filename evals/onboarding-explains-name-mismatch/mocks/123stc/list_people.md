@@ -1,0 +1,1 @@
+{"organisation":{"id":"org_sunny","name":"Sunny Solar"},"items":[{"id":"per_sam","name":"Sam Sparks","roles":[{"role":"installer","verified":true},{"role":"designer","verified":true}]},{"id":"per_alex","name":"Alex New","roles":[{"role":"installer","verified":false}]}]}

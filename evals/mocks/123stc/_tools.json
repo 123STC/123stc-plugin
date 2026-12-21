@@ -670,7 +670,7 @@
     {
       "name": "list_declarations",
       "title": "List a job's declarations",
-      "description": "The declarations a job in the current 123STC organisation needs signed (SOLAR, BATTERY), by its id, reference (such as STC-01042) or the retailer's own job number. Each has its status (NOT_SENT, SENT, PARTIALLY_SIGNED, COMPLETED, DECLINED or VOIDED), when it was sent and completed, its recipients (role, name, email, and whether each has signed or declined), and missingSigners: roles with nobody to sign yet. Before it is sent, recipients are who it would be emailed to. Read only: it changes nothing.",
+      "description": "The declarations a job in the current 123STC organisation needs signed (SOLAR, BATTERY), by its id, reference (such as STC-01042) or the retailer's own job number. Each has its status (NOT_SENT, SENT, PARTIALLY_SIGNED, COMPLETED, DECLINED or VOIDED), when it was sent and completed, its recipients (role, name, email, and whether each has signed or declined), and missingSigners: roles with nobody to sign yet. Before it is sent, recipients are who it would be emailed to. combinedWith, when present, names the other type signed with it as one document. Read only: it changes nothing.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -695,7 +695,7 @@
     {
       "name": "send_declaration",
       "title": "Send a declaration for signing",
-      "description": "Send one of a job's declarations (SOLAR or BATTERY) in the current 123STC organisation for signing, as the 123STC job page does: DocuSign emails each recipient (the homeowner, the retailer's authorised representative, the installer and the designer). Refused, with the reason, until the installation is complete and its checks pass, while a signer is missing, or once it has been sent. Returns the declaration as sent, with its recipients.",
+      "description": "Send one of a job's declarations (SOLAR or BATTERY) in the current 123STC organisation for signing, as the 123STC job page does: DocuSign emails each recipient (the homeowner, the retailer's authorised representative, the installer and the designer). Refused, with the reason, until the installation is complete and its checks pass, while a signer is missing, or once it has been sent. On a solar and battery job whose declarations have combinedWith, sending either type sends one document covering both; the other is then already sent. Returns the declaration as sent, with its recipients.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -762,6 +762,261 @@
         "idempotentHint": false,
         "openWorldHint": true,
         "title": "Resend a declaration"
+      }
+    },
+    {
+      "name": "get_person_onboarding",
+      "title": "Read a person's onboarding",
+      "description": "Read where one person in the current 123STC organisation is in onboarding, by their id: their name, email and mobile, whether the mobile is verified, whether credential checks are still running, and each job role they hold with its status, whether they can be assigned to a job in it, and its SAA accreditation or electrical licences (number, state, expiry, the check's result and why it failed). Also the latest onboarding SMS (status, when sent and accepted) and, while the SMS cannot be sent, why. Read only: it changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The id of a person in the current organisation."
+          }
+        },
+        "required": [
+          "personId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "title": "Read a person's onboarding"
+      }
+    },
+    {
+      "name": "add_person",
+      "title": "Add a person",
+      "description": "Add an installer, designer, electrician or authorised representative to the current 123STC organisation, as the signed-in user, as the 123STC People page does. Installers and designers need their SAA accreditation, electricians at least one electrical licence, and authorised representatives their position; contractors need their own ABN and cannot be authorised representatives. The address must resolve to a single known address; if it does not, the reply says why and may list the closest known addresses; an address sent exactly as listed resolves. Refused, with the reason, when the email or mobile is already used in the organisation. Once added, 123STC checks the SAA accreditation and NSW licences against their registers (other states' licences are taken as entered) and, when every check passes, texts the mobile a code to confirm onboarding; they cannot be assigned to a job until then. Returns the new person's id, name and roles.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Their first name, as on their accreditation or licence."
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Their last name, as on their accreditation or licence."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "Their email address. Must not already be used in the organisation."
+          },
+          "mobile": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "description": "Their Australian mobile number. 123STC texts it the code that confirms onboarding; it must not already be used in the organisation."
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "line1": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "suburb": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "NSW",
+                  "QLD",
+                  "VIC",
+                  "TAS",
+                  "SA",
+                  "WA",
+                  "NT",
+                  "ACT"
+                ]
+              },
+              "postcode": {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              }
+            },
+            "required": [
+              "line1",
+              "suburb",
+              "state",
+              "postcode"
+            ],
+            "additionalProperties": false,
+            "description": "Their own street address (home or business), not a job's. It goes on STC claims, so it must resolve to a single known address."
+          },
+          "employmentType": {
+            "type": "string",
+            "enum": [
+              "Employee",
+              "Contractor"
+            ],
+            "description": "Employee of the organisation, or Contractor with their own ABN."
+          },
+          "abn": {
+            "description": "Their own 11-digit ABN. Required for a Contractor. Ignored for an Employee: the organisation's ABN is used.",
+            "type": "string",
+            "pattern": "^\\d{11}$"
+          },
+          "roles": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "installer",
+                "designer",
+                "authorised_representative",
+                "electrician"
+              ]
+            },
+            "description": "The job roles they hold: installer, designer, electrician, authorised_representative."
+          },
+          "saaAccreditation": {
+            "description": "Their Solar Accreditation Australia accreditation. Required for installer or designer.",
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50,
+                "description": "Their SAA accreditation number, such as A1234567."
+              },
+              "expiryDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "When the accreditation expires, YYYY-MM-DD."
+              }
+            },
+            "required": [
+              "number",
+              "expiryDate"
+            ],
+            "additionalProperties": false
+          },
+          "electricianLicences": {
+            "description": "Their electrical licences, at most one per state. At least one is required for electrician.",
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "NSW",
+                    "QLD",
+                    "VIC",
+                    "TAS",
+                    "SA",
+                    "WA",
+                    "NT",
+                    "ACT"
+                  ],
+                  "description": "The state or territory that issued the licence."
+                },
+                "number": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "description": "The electrical licence number."
+                },
+                "expiryDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "When the licence expires, YYYY-MM-DD."
+                },
+                "contractorLicenceNumber": {
+                  "description": "Their electrical contractor licence number, when they hold one.",
+                  "type": "string",
+                  "maxLength": 50
+                },
+                "contractorLicenceName": {
+                  "description": "The name on the electrical contractor licence, when they hold one.",
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "state",
+                "number",
+                "expiryDate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "authorisedRepresentativeTitle": {
+            "description": "Their position in the organisation, such as Director. Required for authorised_representative, which only an Employee can hold.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "mobile",
+          "address",
+          "employmentType",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "title": "Add a person"
+      }
+    },
+    {
+      "name": "send_onboarding_sms",
+      "title": "Send onboarding SMS",
+      "description": "Text a person in the current 123STC organisation the code that confirms their onboarding, or text it again, as the 123STC People page's Send onboarding SMS does. Each call texts again. Refused, with the reason, until every credential check has passed, when the mobile is not a valid mobile number, or when it has had too many codes in the last 15 minutes. Someone who has already confirmed is not texted again. Returns their id and queued: the SMS goes out shortly after.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The id of a person in the current organisation."
+          }
+        },
+        "required": [
+          "personId"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "title": "Send onboarding SMS"
       }
     },
     {
