@@ -42,7 +42,7 @@ Go through these in order and use every one that fits. Quote the task names and 
 
 | What you see | What it usually means | Who acts, and how |
 |---|---|---|
-| `installerApp.version` older than 3.1.6 | Older app versions had bugs that lost uploads and dropped photo capture times. | **Installer:** update the 123STC app from the App Store or Google Play, open the job and retry. |
+| `installerApp` `version` older than 3.1.6 | Older app versions had bugs that lost uploads and dropped photo capture times. | **Installer:** update the 123STC app from the App Store or Google Play, open the job and retry. |
 | Tasks `NOT_STARTED`, but the installer says they took those photos | The photo uploaded but never finished sending. Usually an older app version. | **Installer:** update the app and open the job again so it retries. If the job is already finished on site, **123STC**. |
 | `LOCKED` End selfie, with `lockedReason` naming an earlier task | The End selfie waits for an earlier step (often the During selfie, or photos still checking). | Fix the earlier task first. The End selfie unlocks when it completes. |
 | `LOCKED` with a reason about time or a window | Some selfies must be a minimum time apart, or within a time window. | **Installer:** wait until the time shown. If the window has passed, **123STC**. |
